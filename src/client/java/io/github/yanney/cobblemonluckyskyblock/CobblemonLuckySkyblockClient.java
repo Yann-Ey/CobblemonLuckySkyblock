@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 public final class CobblemonLuckySkyblockClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BattleKey.register();
         BlockEntityRenderers.register(LuckyBall.BLOCK_ENTITY, LuckyBallRenderer::new);
         BlockEntityRenderers.register(LeaguePortal.BLOCK_ENTITY, TheEndPortalRenderer::new);
         LuckyHud.register();
