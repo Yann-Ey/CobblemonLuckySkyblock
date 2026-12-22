@@ -37,9 +37,17 @@ public final class DistortionWorld {
             return;
         }
         EndProgress progress = EndProgress.get(server);
-        if (progress.sanctuaryBuilt) {
-            return;
+        if (!progress.sanctuaryBuilt) {
+            buildSanctuary(end, progress);
         }
+        if (!progress.campBuilt) {
+            Camp.build(end);
+            progress.campBuilt = true;
+            progress.setDirty();
+        }
+    }
+
+    private static void buildSanctuary(ServerLevel end, EndProgress progress) {
         Map<BlockPos, BlockState> plan = Sanctuary.plan();
         plan.forEach((pos, state) -> end.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         progress.sanctuaryBuilt = true;

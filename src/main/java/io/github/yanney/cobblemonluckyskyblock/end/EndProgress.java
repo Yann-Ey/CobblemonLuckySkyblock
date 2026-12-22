@@ -15,6 +15,8 @@ final class EndProgress extends SavedData {
 
     /** Le sanctuaire est posé. */
     boolean sanctuaryBuilt;
+    /** Le camp (soin et retour) est posé ; à part, pour l'ajouter aux mondes créés avant lui. */
+    boolean campBuilt;
     /** Nombre de blocs de la tour déjà posés, dans l'ordre de {@link LeagueTower}. */
     int towerPlaced;
     boolean towerDone;
@@ -38,6 +40,7 @@ final class EndProgress extends SavedData {
     private static EndProgress load(CompoundTag tag, HolderLookup.Provider registries) {
         EndProgress p = new EndProgress();
         p.sanctuaryBuilt = tag.getBoolean("sanctuaryBuilt");
+        p.campBuilt = tag.getBoolean("campBuilt");
         p.towerPlaced = tag.getInt("towerPlaced");
         p.towerDone = tag.getBoolean("towerDone");
         p.giratinaAt = tag.getLong("giratinaAt");
@@ -53,6 +56,7 @@ final class EndProgress extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("sanctuaryBuilt", sanctuaryBuilt);
+        tag.putBoolean("campBuilt", campBuilt);
         tag.putInt("towerPlaced", towerPlaced);
         tag.putBoolean("towerDone", towerDone);
         tag.putLong("giratinaAt", giratinaAt);

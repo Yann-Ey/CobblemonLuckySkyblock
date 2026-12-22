@@ -4,6 +4,7 @@ import com.cobblemon.mod.common.CobblemonSounds;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
+import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,7 +43,10 @@ public final class Rewards {
         int left = draw.count();
         while (left > 0) { // par piles valides : une épée ou une selle ne s'empile pas
             int size = Math.min(left, item.getDefaultMaxStackSize());
-            pop(level, ball, new ItemStack(item, size), 0, 0);
+            ItemEntity dropped = pop(level, ball, new ItemStack(item, size), 0, 0);
+            if (isPrecious(draw)) {
+                dropped.setUnlimitedLifetime();
+            }
             left -= size;
         }
         level.playSound(null, ball, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 0.8F);
@@ -51,9 +55,20 @@ public final class Rewards {
         }
     }
 
+    /**
+     * Objet qui ne doit pas s'effacer au bout de 5 minutes : rare, ou nécessaire pour avancer (yeux, machine de soin).
+     * Avec un inventaire plein, il reste par terre et on ne le voit pas toujours. Les blocs, eux, s'effacent.
+     */
+    static boolean isPrecious(Draw draw) {
+        return draw.rare() || draw.kind() == Draw.Kind.ITEM
+                && LuckyConfig.get().guarantees.stream().anyMatch(guarantee -> guarantee.value.equals(draw.value()));
+    }
+
     /** Lâche un objet juste au-dessus de la Ball. Sans élan de côté, il retombe dessus et pas dans le vide. */
-    static void pop(ServerLevel level, BlockPos ball, ItemStack stack, double speedX, double speedZ) {
-        level.addFreshEntity(new ItemEntity(level, ball.getX() + 0.5, ball.getY() + 1.1, ball.getZ() + 0.5, stack, speedX, 0.25, speedZ));
+    static ItemEntity pop(ServerLevel level, BlockPos ball, ItemStack stack, double speedX, double speedZ) {
+        ItemEntity entity = new ItemEntity(level, ball.getX() + 0.5, ball.getY() + 1.1, ball.getZ() + 0.5, stack, speedX, 0.25, speedZ);
+        level.addFreshEntity(entity);
+        return entity;
     }
 
     /** @return le Pokémon sauvage apparu, ou {@code null} si le monde l'a refusé */
