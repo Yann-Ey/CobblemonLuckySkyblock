@@ -8,6 +8,7 @@
 - **Ne jamais recompiler pendant qu'un jeu de test tourne** (jar verrouillé sous Windows, crash).
 - Noms français des Pokémon : vérifier (ex. Lewsor = Elgyem, Neitram = Beheeyem).
 - **`implemented: true` dans les sources Cobblemon ≠ modèle livré** : Cobblemon 1.8.4 n'a pas de modèle pour Deoxys et Heatran. Toujours vérifier `assets/cobblemon/bedrock/pokemon/models/<n°>_<nom>/` dans le jar. Modèles fournis par Complete Cobblemon Collection.
+- **GameTest et temps réel** : le serveur de test ne se limite pas à 20 ticks par seconde (plus de 1 000 mesurés). Un combat avance en temps réel, donc sa limite doit être en secondes, pas en `timeoutTicks`.
 - **GameTest** : deux tests qui touchent le même état global (le combat du Rival, plus tard la Poké Ball) doivent avoir des `batch` différents, sinon ils tournent en même temps et se marchent dessus.
 - **Pokémon volant créé par le mod** : il peut cesser de voler et tomber dans le vide → `setBehaviourFlag(FLYING, true)` + un sol sous lui + remise en place s'il tombe.
 
