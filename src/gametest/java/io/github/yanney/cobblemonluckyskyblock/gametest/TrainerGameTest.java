@@ -12,33 +12,27 @@ import com.cobblemon.mod.common.battles.SuccessfulBattleStart;
 import com.cobblemon.mod.common.battles.ai.RandomBattleAI;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.mojang.authlib.GameProfile;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import io.github.yanney.cobblemonluckyskyblock.trainer.TrainerBattles;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /** Les dresseurs de la Ligue : équipes valides, et combat complet contre le Rival avec une vraie Méga-Évolution. */
 public class TrainerGameTest implements FabricGameTest {
+    private static final Duration BATTLE_LIMIT = Duration.ofMinutes(5);
     private static final List<BattleVictoryEvent> VICTORIES = new ArrayList<>();
 
     /** Une faute de frappe dans une équipe donnerait un Pokémon au hasard ou sans attaque : on vérifie chaque ligne. */
@@ -62,7 +56,10 @@ public class TrainerGameTest implements FabricGameTest {
     }
 
     /** Combat joué jusqu'au bout. La Méga est constatée dans le journal de Showdown, pas seulement demandée. */
-    @GameTest(template = EMPTY_STRUCTURE, batch = "rival", timeoutTicks = 60000)
+    // Le serveur de test enchaîne les ticks aussi vite qu'il peut, alors que Showdown et les animations avancent en temps réel :
+    // une limite en ticks échoue sur une machine rapide. La vraie limite est donc en secondes, dans le test. Celle en ticks
+    // est seulement large (pas infinie : onEachTick prépare une entrée par tick possible, et remplit la mémoire).
+    @GameTest(template = EMPTY_STRUCTURE, batch = "rival", timeoutTicks = 1_000_000)
     public void rivalMegaEvolvesAndTheBattleEnds(GameTestHelper helper) {
         CobblemonEvents.BATTLE_VICTORY.subscribe(Priority.LOWEST, (Consumer<BattleVictoryEvent>) VICTORIES::add);
         for (int x = 0; x < 8; x++) {
@@ -70,7 +67,7 @@ public class TrainerGameTest implements FabricGameTest {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
             }
         }
-        ServerPlayer player = join(helper);
+        ServerPlayer player = SimulatedPlayer.join(helper, new BlockPos(1, 1, 4));
         for (String line : LuckyConfig.get().trainer("rival").team) {
             Cobblemon.INSTANCE.getStorage().getParty(player).add(TrainerBattles.createPokemon(line.replaceAll("held_item=\\S+", ""), 60));
         }
@@ -86,10 +83,12 @@ public class TrainerGameTest implements FabricGameTest {
         helper.assertTrue(TrainerBattles.challenge(player, npc) instanceof SuccessfulBattleStart, "le combat n'a pas démarré");
         PokemonBattle battle = BattleRegistry.INSTANCE.getBattleByParticipatingPlayer(player);
         helper.assertTrue(battle != null, "combat introuvable");
+        long start = System.nanoTime();
         helper.onEachTick(() -> {
             player.serverLevel().getChunkSource().move(player);
             playRandomly(player);
             if (VICTORIES.isEmpty()) {
+                helper.assertTrue(System.nanoTime() - start < BATTLE_LIMIT.toNanos(), "le combat n'est pas fini après " + BATTLE_LIMIT);
                 return;
             }
             VICTORIES.clear();
@@ -97,12 +96,12 @@ public class TrainerGameTest implements FabricGameTest {
                     .flatMap(String::lines).distinct().toList();
             List<String> mega = log.stream().filter(line -> line.startsWith("|-mega|")).toList();
             npc.discard();
-            player.getServer().getPlayerList().remove(player);
+            SimulatedPlayer.leave(player);
             if (mega.isEmpty()) {
                 CobblemonLuckySkyblock.LOGGER.error("Journal du combat :\n{}", String.join("\n", log));
                 helper.fail("aucune Méga-Évolution dans le combat");
             }
-            CobblemonLuckySkyblock.LOGGER.info("Méga vue par Showdown : {}", mega);
+            CobblemonLuckySkyblock.LOGGER.info("Méga vue par Showdown : {} ({} ticks)", mega, helper.getTick());
             helper.succeed();
         });
     }
@@ -124,18 +123,5 @@ public class TrainerGameTest implements FabricGameTest {
         RandomBattleAI ai = new RandomBattleAI();
         actor.setActionResponses(request.iterate(actor.getActivePokemon(),
                 (active, moves, force) -> ai.choose(active, battle, actor.getSide(), moves, force)));
-    }
-
-    private static ServerPlayer join(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "Joueur");
-        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), profile, ClientInformation.createDefault());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
-        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 1, 4)));
-        player.teleportTo(helper.getLevel(), at.x, at.y, at.z, 0F, 0F);
-        player.setInvulnerable(true);
-        return player;
     }
 }

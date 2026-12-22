@@ -7,3 +7,5 @@
 | 2026-12-21 | Ligue : Conseil des 4, puis le Rival | Yann |
 | 2026-12-21 | Équipes, écarts de niveau et absence de soin entre les quatre : proposition par défaut | Claude, à confirmer |
 | 2026-12-22 | Combat de dresseur avec les PNJ de Cobblemon et un mixin, sans mod de dresseurs en plus | Claude |
+| 2026-12-22 | Ball ronde en petits cubes, quatre apparences | Yann |
+| 2026-12-22 | L'explosion d'Électrode pousse et blesse mais ne casse pas l'île | Claude, à confirmer |

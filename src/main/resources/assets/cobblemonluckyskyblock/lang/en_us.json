@@ -1,5 +1,22 @@
 {
   "generator.cobblemonluckyskyblock.lucky": "Lucky Skyblock Cobblemon",
   "command.cobblemonluckyskyblock.unknown_trainer": "Dresseur inconnu.",
-  "command.cobblemonluckyskyblock.battle_failed": "Le combat n'a pas pu démarrer : il faut au moins un Pokémon en forme et ne pas être déjà en combat."
+  "command.cobblemonluckyskyblock.battle_failed": "Le combat n'a pas pu démarrer : il faut au moins un Pokémon en forme et ne pas être déjà en combat.",
+  "block.cobblemonluckyskyblock.lucky_ball": "Poké Ball vivante",
+  "ball.cobblemonluckyskyblock.tier.1": "Poké Ball",
+  "ball.cobblemonluckyskyblock.tier.2": "Super Ball",
+  "ball.cobblemonluckyskyblock.tier.3": "Hyper Ball",
+  "ball.cobblemonluckyskyblock.tier.4": "Master Ball",
+  "ball.cobblemonluckyskyblock.evolves": "La Ball évolue !",
+  "ball.cobblemonluckyskyblock.progress": "%s : %s / %s casses",
+  "ball.cobblemonluckyskyblock.progress_last": "%s : %s casses",
+  "ball.cobblemonluckyskyblock.rare_item": "La Ball a donné un objet rare : %s !",
+  "ball.cobblemonluckyskyblock.rare_pokemon": "%s est sorti de la Ball (niveau %s) !",
+  "ball.cobblemonluckyskyblock.rare_shiny": "%s chromatique est sorti de la Ball (niveau %s) !",
+  "surprise.cobblemonluckyskyblock.candy_rain": "Pluie de bonbons !",
+  "surprise.cobblemonluckyskyblock.electrode": "Un Électrode va exploser !",
+  "surprise.cobblemonluckyskyblock.zubats": "Une nuée de Nosferapti !",
+  "command.cobblemonluckyskyblock.seed": "Graine des tirages fixée.",
+  "command.cobblemonluckyskyblock.no_ball": "La Poké Ball vivante est introuvable sous le point d'apparition.",
+  "command.cobblemonluckyskyblock.draw_failed": "Tirage impossible : sorte inconnue, ou la Ball tremble déjà."
 }

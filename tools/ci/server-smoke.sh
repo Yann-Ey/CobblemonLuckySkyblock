@@ -22,7 +22,7 @@ kill $PID 2>/dev/null
 sleep 3
 status=0
 grep -q "Done (" server-smoke.log || { echo "ÉCHEC : le serveur n'a pas atteint Done"; status=1; }
-grep -q "Bloc de départ posé" server-smoke.log || { echo "ÉCHEC : bloc de départ non posé (monde Lucky Skyblock non créé ?)"; status=1; }
+grep -q "Poké Ball posée" server-smoke.log || { echo "ÉCHEC : Poké Ball non posée (monde Lucky Skyblock non créé ?)"; status=1; }
 if grep -nE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|NoClassDefFoundError|cobblemonluckyskyblock.*(Exception|ERROR)" server-smoke.log; then
   echo "ÉCHEC : erreur du mod ou de mixin"; status=1
 fi

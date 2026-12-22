@@ -8,7 +8,7 @@
   "contact": { "sources": "https://github.com/Yann-Ey/CobblemonLuckySkyblock" },
   "license": "All-Rights-Reserved",
   "environment": "*",
-  "entrypoints": { "main": ["io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock"] },
+  "entrypoints": { "main": ["io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock"], "client": ["io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblockClient"] },
   "mixins": [
     "cobblemonluckyskyblock.mixins.json",
     { "config": "cobblemonluckyskyblock.client.mixins.json", "environment": "client" }

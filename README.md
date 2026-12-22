@@ -3,11 +3,16 @@
 Mod Fabric 1.21.1 pour Cobblemon 1.8.4, pensé pour une aventure solo filmée : une Poké Ball vivante au-dessus du vide donne à chaque casse un bloc, un objet ou un Pokémon. Ensuite viennent l'End et Giratina, puis le Conseil des 4 et le Rival.
 
 ## État
-- [x] Monde vide « Lucky Skyblock » avec un bloc de départ (provisoire)
+- [x] Monde vide « Lucky Skyblock » avec la Ball comme seul bloc
 - [x] Combat contre un dresseur joué par le jeu, avec une vraie Méga-Évolution
-- [ ] Poké Ball vivante, paliers et tirages
+- [x] Poké Ball vivante : quatre paliers, tirages, tremblement avant un tirage rare, anti-blocage
 - [ ] Île du portail, End et Giratina
 - [ ] Ligue complète et écran de fin
+
+## Commandes de test (opérateur)
+- `/lucky palier <1-4>` : passe directement à un palier.
+- `/lucky tirer <bloc|objet|pokemon|legendaire|surprise>` : fait sortir un tirage tout de suite.
+- `/lucky graine <nombre>` : rend les tirages rejouables.
 
 ## Essayer un dresseur
 Avec au moins un Pokémon dans l'équipe et les commandes activées : `/lucky dresseur rival` (ou `glace`, `combat`, `spectre`, `dragon`).
