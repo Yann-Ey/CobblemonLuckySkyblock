@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "tier=1": {
+      "model": "cobblemonluckyskyblock:block/lucky_ball_poke"
+    },
+    "tier=2": {
+      "model": "cobblemonluckyskyblock:block/lucky_ball_great"
+    },
+    "tier=3": {
+      "model": "cobblemonluckyskyblock:block/lucky_ball_ultra"
+    },
+    "tier=4": {
+      "model": "cobblemonluckyskyblock:block/lucky_ball_master"
+    }
+  }
+}

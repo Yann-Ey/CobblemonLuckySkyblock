@@ -1,24 +1,20 @@
 package io.github.yanney.cobblemonluckyskyblock.world;
 
+import com.cobblemon.mod.common.world.gamerules.CobblemonGameRules;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
+import io.github.yanney.cobblemonluckyskyblock.ball.LuckyBall;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Pose le bloc de départ au tout premier lancement d'un monde Lucky Skyblock, une seule fois par monde.
- *
- * <p>Bloc provisoire : il sera remplacé par la Poké Ball vivante (prochaine étape de {@code docs/conception.md}).</p>
+ * Pose la Poké Ball vivante au tout premier lancement d'un monde Lucky Skyblock, une seule fois par monde.
  */
 public final class StartingIsland {
     private static final String SAVE_NAME = CobblemonLuckySkyblock.MOD_ID + "_island";
@@ -41,24 +37,17 @@ public final class StartingIsland {
             return;
         }
         BlockPos pos = new BlockPos(0, LuckyConfig.get().startY, 0);
-        overworld.setBlockAndUpdate(pos, resolveBlock(LuckyConfig.get().startBlock).defaultBlockState());
+        overworld.setBlockAndUpdate(pos, LuckyBall.BLOCK.defaultBlockState());
         overworld.setDefaultSpawnPos(pos.above(), 0.0F);
         // Réapparition pile sur le bloc, jamais au bord du vide.
         overworld.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, server);
         // Sans lit possible au début, un Phantom à la 4e nuit = chute dans le vide.
         overworld.getGameRules().getRule(GameRules.RULE_DOINSOMNIA).set(false, server);
+        // Seule source de Pokémon : la Ball. Les apparitions naturelles de Cobblemon sont coupées dans ce monde.
+        overworld.getGameRules().getRule(CobblemonGameRules.DO_POKEMON_SPAWNING).set(false, server);
         state.placed = true;
         state.setDirty();
-        CobblemonLuckySkyblock.LOGGER.info("Bloc de départ posé en {}", pos);
-    }
-
-    private static Block resolveBlock(String id) {
-        ResourceLocation location = ResourceLocation.tryParse(id);
-        if (location == null || !BuiltInRegistries.BLOCK.containsKey(location)) {
-            CobblemonLuckySkyblock.LOGGER.warn("Bloc inconnu dans la config : {}", id);
-            return Blocks.GRASS_BLOCK;
-        }
-        return BuiltInRegistries.BLOCK.get(location);
+        CobblemonLuckySkyblock.LOGGER.info("Poké Ball posée en {}", pos);
     }
 
     /** Sauvegardé avec le monde : le bloc de départ a-t-il déjà été posé ? */

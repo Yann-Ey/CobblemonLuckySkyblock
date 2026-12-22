@@ -1,0 +1,7 @@
+{
+  "parent": "cobblemonluckyskyblock:block/lucky_ball",
+  "textures": {
+    "ball": "cobblemonluckyskyblock:block/lucky_ball_ultra",
+    "particle": "cobblemonluckyskyblock:block/lucky_ball_ultra_particle"
+  }
+}

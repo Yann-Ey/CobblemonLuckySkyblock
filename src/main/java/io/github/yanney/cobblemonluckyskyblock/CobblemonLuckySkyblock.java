@@ -1,7 +1,9 @@
 package io.github.yanney.cobblemonluckyskyblock;
 
+import io.github.yanney.cobblemonluckyskyblock.ball.LuckyBall;
 import io.github.yanney.cobblemonluckyskyblock.command.LuckyCommand;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
+import io.github.yanney.cobblemonluckyskyblock.draw.Surprises;
 import io.github.yanney.cobblemonluckyskyblock.world.StartingIsland;
 import io.github.yanney.cobblemonluckyskyblock.world.VoidChunkGenerator;
 import net.fabricmc.api.ModInitializer;
@@ -34,6 +36,8 @@ public final class CobblemonLuckySkyblock implements ModInitializer {
         LuckyConfig.load();
         // Avant le chargement des mondes : le type de monde (world_preset) y fait référence.
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("void"), VoidChunkGenerator.CODEC);
+        LuckyBall.register();
+        Surprises.register();
         StartingIsland.register();
         LuckyCommand.register();
         LOGGER.info("Cobblemon Lucky Skyblock chargé.");

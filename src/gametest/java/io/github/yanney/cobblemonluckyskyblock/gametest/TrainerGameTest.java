@@ -12,28 +12,20 @@ import com.cobblemon.mod.common.battles.SuccessfulBattleStart;
 import com.cobblemon.mod.common.battles.ai.RandomBattleAI;
 import com.cobblemon.mod.common.entity.npc.NPCEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
-import com.mojang.authlib.GameProfile;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import io.github.yanney.cobblemonluckyskyblock.trainer.TrainerBattles;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -70,7 +62,7 @@ public class TrainerGameTest implements FabricGameTest {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
             }
         }
-        ServerPlayer player = join(helper);
+        ServerPlayer player = SimulatedPlayer.join(helper, new BlockPos(1, 1, 4));
         for (String line : LuckyConfig.get().trainer("rival").team) {
             Cobblemon.INSTANCE.getStorage().getParty(player).add(TrainerBattles.createPokemon(line.replaceAll("held_item=\\S+", ""), 60));
         }
@@ -97,7 +89,7 @@ public class TrainerGameTest implements FabricGameTest {
                     .flatMap(String::lines).distinct().toList();
             List<String> mega = log.stream().filter(line -> line.startsWith("|-mega|")).toList();
             npc.discard();
-            player.getServer().getPlayerList().remove(player);
+            SimulatedPlayer.leave(player);
             if (mega.isEmpty()) {
                 CobblemonLuckySkyblock.LOGGER.error("Journal du combat :\n{}", String.join("\n", log));
                 helper.fail("aucune Méga-Évolution dans le combat");
@@ -124,18 +116,5 @@ public class TrainerGameTest implements FabricGameTest {
         RandomBattleAI ai = new RandomBattleAI();
         actor.setActionResponses(request.iterate(actor.getActivePokemon(),
                 (active, moves, force) -> ai.choose(active, battle, actor.getSide(), moves, force)));
-    }
-
-    private static ServerPlayer join(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        GameProfile profile = new GameProfile(UUID.randomUUID(), "Joueur");
-        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), profile, ClientInformation.createDefault());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        server.getPlayerList().placeNewPlayer(connection, player, CommonListenerCookie.createInitial(profile, false));
-        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 1, 4)));
-        player.teleportTo(helper.getLevel(), at.x, at.y, at.z, 0F, 0F);
-        player.setInvulnerable(true);
-        return player;
     }
 }
