@@ -63,6 +63,11 @@ public final class LuckyConfig {
     /** Cache l'avertissement « Paramètres expérimentaux » de Minecraft. */
     public boolean hideExperimentalWarning = true;
 
+    /** Distance entre la Ball et l'île du portail, en blocs. Lue à la création du monde. */
+    public int portalIslandDistance = 200;
+    /** Hauteur (Y) du portail de l'île. */
+    public int portalIslandY = 80;
+
     /** Giratina, au format Cobblemon. */
     public String giratina = "giratina level=75 orb_forme=origin moves=shadowforce,dragonclaw,earthpower,aurasphere";
     /** Durée du grondement avant que Giratina surgisse, en ticks. */
@@ -294,9 +299,9 @@ public final class LuckyConfig {
                 new Guarantee("minecraft:water_bucket", 1, 80),
                 new Guarantee(LuckyDraws.FLYING, 1, 300),
                 new Guarantee("mega_showdown:mega_bracelet", 1, 450)));
-        // Les 12 yeux du portail arrivent un par un, du début de l'Hyper Ball au début de la Master Ball.
-        for (int eye = 1; eye <= 12; eye++) {
-            list.add(new Guarantee("minecraft:ender_eye", eye, 400 + eye * 28));
+        // 12 yeux pour le portail et 2 de secours (un œil lancé casse une fois sur cinq), un par un pendant l'Hyper Ball.
+        for (int eye = 1; eye <= 14; eye++) {
+            list.add(new Guarantee("minecraft:ender_eye", eye, 400 + eye * 25));
         }
         return list;
     }

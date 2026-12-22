@@ -8,6 +8,7 @@ import io.github.yanney.cobblemonluckyskyblock.end.DistortionWorld;
 import io.github.yanney.cobblemonluckyskyblock.end.GiratinaBoss;
 import io.github.yanney.cobblemonluckyskyblock.end.LeaguePortal;
 import io.github.yanney.cobblemonluckyskyblock.end.LeagueTower;
+import io.github.yanney.cobblemonluckyskyblock.world.PortalIsland;
 import io.github.yanney.cobblemonluckyskyblock.world.StartingIsland;
 import io.github.yanney.cobblemonluckyskyblock.world.VoidChunkGenerator;
 import net.fabricmc.api.ModInitializer;
@@ -43,6 +44,7 @@ public final class CobblemonLuckySkyblock implements ModInitializer {
         LuckyBall.register();
         Surprises.register();
         StartingIsland.register();
+        PortalIsland.register();
         DistortionWorld.register();
         GiratinaBoss.register();
         LeaguePortal.register();
