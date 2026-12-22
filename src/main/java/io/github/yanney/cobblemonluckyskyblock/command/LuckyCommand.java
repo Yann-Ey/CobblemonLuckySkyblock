@@ -12,12 +12,16 @@ import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import io.github.yanney.cobblemonluckyskyblock.draw.Draw;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyDraws;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyState;
+import io.github.yanney.cobblemonluckyskyblock.end.GiratinaBoss;
+import io.github.yanney.cobblemonluckyskyblock.end.LeaguePortal;
+import io.github.yanney.cobblemonluckyskyblock.end.LeagueTower;
 import io.github.yanney.cobblemonluckyskyblock.trainer.TrainerBattles;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +31,8 @@ import java.util.List;
 
 /**
  * Commandes opérateur, pour tester vite et comme plan de secours en tournage :
- * {@code /lucky dresseur <id>}, {@code /lucky palier <1-4>}, {@code /lucky tirer <sorte>}, {@code /lucky graine <nombre>}.
+ * {@code /lucky dresseur <id>}, {@code /lucky palier <1-4>}, {@code /lucky tirer <sorte>}, {@code /lucky graine <nombre>},
+ * {@code /lucky giratina}, {@code /lucky portail}, {@code /lucky rival <joueur>}.
  */
 public final class LuckyCommand {
     /** Distance du dresseur : assez loin pour voir les Pokémon, assez près pour que le combat démarre. */
@@ -44,6 +49,10 @@ public final class LuckyCommand {
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                         LuckyConfig.get().league.stream().map(t -> t.id), builder))
                                 .executes(LuckyCommand::trainer)))
+                        .then(Commands.literal("rival").then(Commands.argument("joueur", EntityArgument.player())
+                                .executes(LuckyCommand::rival)))
+                        .then(Commands.literal("giratina").executes(ctx -> done(ctx, GiratinaBoss.wake(ctx.getSource().getServer()))))
+                        .then(Commands.literal("portail").executes(ctx -> done(ctx, LeaguePortal.open(ctx.getSource().getServer()))))
                         .then(Commands.literal("palier").then(Commands.argument("numero", IntegerArgumentType.integer(1, 4))
                                 .executes(LuckyCommand::tier)))
                         .then(Commands.literal("graine").then(Commands.argument("valeur", LongArgumentType.longArg())
@@ -55,6 +64,19 @@ public final class LuckyCommand {
                         .then(Commands.literal("tirer").then(Commands.argument("sorte", StringArgumentType.word())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(DRAWS, builder))
                                 .executes(LuckyCommand::draw)))));
+    }
+
+    /** Place le Rival (un vrai joueur) au sommet de la tour, avec une équipe à notre niveau s'il n'en a pas. */
+    private static int rival(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        return done(ctx, LeagueTower.placeRival(EntityArgument.getPlayer(ctx, "joueur"), ctx.getSource().getPlayerOrException()));
+    }
+
+    private static int done(CommandContext<CommandSourceStack> ctx, boolean worked) {
+        if (worked) {
+            return 1;
+        }
+        ctx.getSource().sendFailure(Component.translatable("command.cobblemonluckyskyblock.not_now"));
+        return 0;
     }
 
     /** Passe directement à un palier : le compteur de casses est mis au début de ce palier. */

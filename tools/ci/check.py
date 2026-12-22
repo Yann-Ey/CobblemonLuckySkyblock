@@ -19,8 +19,10 @@ for root, _, files in os.walk("src"):
 
 # Fichiers interdits ou trop gros (maps non redistribuables, archives).
 tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
+# Seule exception : la Tour de la Ligue, sous licence MIT (voir docs/credits.md).
+allowed = {"src/main/resources/data/cobblemonluckyskyblock/structure/league_tower.nbt"}
 for path in tracked:
-    if path.lower().endswith((".nbt", ".rar", ".zip", ".schem", ".schematic", ".litematic", ".mca")):
+    if path not in allowed and path.lower().endswith((".nbt", ".rar", ".zip", ".schem", ".schematic", ".litematic", ".mca")):
         errors.append(f"Fichier interdit dans Git : {path}")
     elif os.path.isfile(path) and os.path.getsize(path) > 5 * 1024 * 1024 and not path.endswith(".jar"):
         errors.append(f"Fichier de plus de 5 Mo : {path}")

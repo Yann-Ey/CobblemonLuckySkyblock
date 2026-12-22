@@ -18,5 +18,18 @@
   "surprise.cobblemonluckyskyblock.zubats": "Une nuée de Nosferapti !",
   "command.cobblemonluckyskyblock.seed": "Graine des tirages fixée.",
   "command.cobblemonluckyskyblock.no_ball": "La Poké Ball vivante est introuvable sous le point d'apparition.",
-  "command.cobblemonluckyskyblock.draw_failed": "Tirage impossible : sorte inconnue, ou la Ball tremble déjà."
+  "command.cobblemonluckyskyblock.draw_failed": "Tirage impossible : sorte inconnue, ou la Ball tremble déjà.",
+  "block.cobblemonluckyskyblock.league_portal": "Portail de la Ligue",
+  "giratina.cobblemonluckyskyblock.title": "Giratina",
+  "giratina.cobblemonluckyskyblock.subtitle": "Le maître du Monde Distorsion s'éveille",
+  "giratina.cobblemonluckyskyblock.too_strong": "Giratina est encore trop fort : la Ball rebondit !",
+  "portal.cobblemonluckyskyblock.title": "Le portail s'ouvre",
+  "portal.cobblemonluckyskyblock.subtitle": "La Ligue t'attend de l'autre côté",
+  "tower.cobblemonluckyskyblock.title": "Tour de la Ligue",
+  "tower.cobblemonluckyskyblock.subtitle": "Ton rival t'attend tout en haut",
+  "rival.cobblemonluckyskyblock.title": "Combat final",
+  "rival.cobblemonluckyskyblock.versus": "%s contre %s",
+  "champion.cobblemonluckyskyblock.title": "%s est Champion !",
+  "champion.cobblemonluckyskyblock.subtitle": "La Ligue a un nouveau maître",
+  "command.cobblemonluckyskyblock.not_now": "Impossible maintenant : c'est déjà fait, ou ce monde n'est pas un Lucky Skyblock."
 }
