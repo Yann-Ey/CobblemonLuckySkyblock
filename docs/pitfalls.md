@@ -4,6 +4,7 @@
 - **Serveur de dev** : icu4j (bibliothèque client de Minecraft) est retiré par Loom ; GraalVM en a besoin → `devServerExtra` dans build.gradle. Testé par `tools/ci/server-smoke.sh` en CI.
 - **Fonctions Kotlin de Cobblemon depuis Java** : compagnon → `PokemonProperties.Companion.parse(...)` ; paramètres par défaut non générés → les passer tous (`createEntity(level, null)`) ; observables → `subscribe(Priority.NORMAL, e -> { ...; return Unit.INSTANCE; })`.
 - **Bloc « indestructible » qu'on casse** : annuler la casse côté serveur ne suffit pas, le jeu du joueur enlève le bloc sans attendre et le joueur commence à tomber. `LuckyBallBlock.destroy` le remet aussitôt côté client.
+- **Bloc animé et lumière** : `tesselateBlock` prend la lumière des blocs voisins quand la collision est un cube plein, donc les côtés deviennent noirs dès qu'on construit autour. `LuckyBallRenderer` utilise `renderModel` avec la lumière du bloc lui-même. Tester un modèle entouré de blocs, pas seulement dans le vide.
 - **Ne jamais recompiler pendant qu'un jeu de test tourne** (jar verrouillé sous Windows, crash).
 - Noms français des Pokémon : vérifier (ex. Lewsor = Elgyem, Neitram = Beheeyem).
 - **`implemented: true` dans les sources Cobblemon ≠ modèle livré** : Cobblemon 1.8.4 n'a pas de modèle pour Deoxys et Heatran. Toujours vérifier `assets/cobblemon/bedrock/pokemon/models/<n°>_<nom>/` dans le jar. Modèles fournis par Complete Cobblemon Collection.

@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.util.RandomSource;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Dessine la Poké Ball vivante, inclinée autour de sa base selon {@link BallMotion}. */
@@ -25,9 +25,10 @@ public final class LuckyBallRenderer implements BlockEntityRenderer<LuckyBallBlo
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.ZP.rotationDegrees(ball.angle(partialTick)));
         pose.translate(-0.5, 0, -0.5);
-        // « cutout » sans mipmap : les cases de la texture ne bavent pas les unes sur les autres de loin.
-        blocks.getModelRenderer().tesselateBlock(ball.getLevel(), blocks.getBlockModel(state), state, ball.getBlockPos(), pose,
-                buffers.getBuffer(RenderType.cutout()), false, RandomSource.create(), state.getSeed(ball.getBlockPos()), overlay);
+        // Rendu « entité » avec la lumière de la Ball elle-même : le rendu de bloc prendrait celle des blocs voisins,
+        // et ses côtés deviendraient noirs dès qu'on construit autour.
+        blocks.getModelRenderer().renderModel(pose.last(), buffers.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)),
+                state, blocks.getBlockModel(state), 1F, 1F, 1F, light, overlay);
         pose.popPose();
     }
 }
