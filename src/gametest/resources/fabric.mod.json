@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "name": "Cobblemon Lucky Skyblock - tests en jeu",
   "environment": "*",
-  "entrypoints": { "main": ["io.github.yanney.cobblemonluckyskyblock.gametest.GameTestSetup"], "fabric-gametest": ["io.github.yanney.cobblemonluckyskyblock.gametest.LuckyBallGameTest", "io.github.yanney.cobblemonluckyskyblock.gametest.TrainerGameTest"] },
+  "entrypoints": { "main": ["io.github.yanney.cobblemonluckyskyblock.gametest.GameTestSetup"], "fabric-gametest": ["io.github.yanney.cobblemonluckyskyblock.gametest.LuckyBallGameTest", "io.github.yanney.cobblemonluckyskyblock.gametest.TrainerGameTest", "io.github.yanney.cobblemonluckyskyblock.gametest.EndGameTest"] },
   "depends": { "cobblemonluckyskyblock": "*", "fabric-gametest-api-v1": "*" }
 }

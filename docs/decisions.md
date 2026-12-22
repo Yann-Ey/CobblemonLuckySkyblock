@@ -9,3 +9,6 @@
 | 2026-12-22 | Combat de dresseur avec les PNJ de Cobblemon et un mixin, sans mod de dresseurs en plus | Claude |
 | 2026-12-22 | Ball ronde en petits cubes, quatre apparences | Yann |
 | 2026-12-22 | L'explosion d'Électrode pousse et blesse mais ne casse pas l'île | Claude, à confirmer |
+| 2026-12-22 | Fin : portail après Giratina, Tour de la Ligue dans l'End, pas de Conseil des 4, un ami de Yann au sommet (remplace la ligne du 21/12) | Yann |
+| 2026-12-22 | Tour reprise de « Radical Gyms & Structures » (MIT), blocs CobbleFurnies remplacés pour ne pas exiger ce mod | Claude |
+| 2026-12-22 | Giratina non capturable au-dessus d'un tiers de sa vie | Claude, à confirmer |

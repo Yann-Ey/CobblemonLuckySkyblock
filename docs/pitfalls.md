@@ -23,3 +23,6 @@ L'IA de Cobblemon n'utilise jamais les gimmicks. `BattleActorMixin` ajoute `gimm
 
 ## Mixin client sans refmap = crash dans le vrai jeu (2026-12-21)
 Avec `splitEnvironmentSourceSets`, Loom écrit un refmap par source set (`client-<nom>-refmap.json`). Un mixin client déclaré dans la config du source set main utilise le refmap main, où il n'est pas : le jeu de test marche (noms lisibles), le vrai jeu plante. Les mixins client vont dans `src/client/resources/cobblemonluckyskyblock.client.mixins.json`. `tools/ci/check_jar.py` le vérifie dans la CI. Toujours tester le .jar final dans un vrai profil avant tournage.
+
+## Téléporter depuis `entityInside` (2026-12-22)
+- **Téléporter depuis `entityInside`** : dans la même dimension, Minecraft remet ensuite la position du pas en cours et annule la téléportation (constaté avec le portail de la Ligue). Noter le joueur et le déplacer à la fin du tick.

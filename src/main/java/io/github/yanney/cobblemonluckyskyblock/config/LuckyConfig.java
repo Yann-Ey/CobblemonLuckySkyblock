@@ -63,7 +63,16 @@ public final class LuckyConfig {
     /** Cache l'avertissement « Paramètres expérimentaux » de Minecraft. */
     public boolean hideExperimentalWarning = true;
 
-    /** Dresseurs de la Ligue, dans l'ordre des combats. Le dernier est le Rival. */
+    /** Giratina, au format Cobblemon. */
+    public String giratina = "giratina level=75 orb_forme=origin moves=shadowforce,dragonclaw,earthpower,aurasphere";
+    /** Durée du grondement avant que Giratina surgisse, en ticks. */
+    public int giratinaRiseTicks = 80;
+    /** Part de vie sous laquelle Giratina peut être capturé (0,33 = un tiers). Au-dessus, les Balls rebondissent. */
+    public float giratinaCatchHealth = 0.33F;
+    /** Blocs de la Tour de la Ligue posés à chaque tick, dès la première arrivée dans l'End. */
+    public int towerBlocksPerTick = 1000;
+
+    /** Dresseurs. « rival » sert aussi d'équipe prête pour le joueur placé au sommet de la tour sans Pokémon. */
     public List<Trainer> league = defaultLeague();
 
     /** Un palier de la Ball. Les quatre premières chances sont relatives entre elles. */
@@ -294,22 +303,6 @@ public final class LuckyConfig {
 
     private static List<Trainer> defaultLeague() {
         return new ArrayList<>(List.of(
-                new Trainer("glace", "Conseil Glace", -2,
-                        "weavile moves=icepunch,nightslash,lowkick,swordsdance",
-                        "mamoswine moves=earthquake,iciclecrash,iceshard,stoneedge",
-                        "lapras held_item=cobblemon:leftovers moves=icebeam,surf,thunderbolt,bodyslam"),
-                new Trainer("combat", "Conseil Combat", -1,
-                        "conkeldurr moves=drainpunch,machpunch,icepunch,knockoff",
-                        "lucario moves=aurasphere,flashcannon,darkpulse,vacuumwave",
-                        "machamp held_item=cobblemon:leftovers moves=closecombat,knockoff,bulletpunch,stoneedge"),
-                new Trainer("spectre", "Conseil Spectre", 0,
-                        "dusknoir moves=shadowpunch,earthquake,icepunch,shadowsneak",
-                        "chandelure moves=shadowball,flamethrower,energyball,calmmind",
-                        "gengar held_item=cobblemon:life_orb moves=shadowball,sludgebomb,thunderbolt,willowisp"),
-                new Trainer("dragon", "Conseil Dragon", 1,
-                        "haxorus moves=outrage,earthquake,poisonjab,swordsdance",
-                        "dragapult moves=dragondarts,phantomforce,uturn,thunderbolt",
-                        "garchomp held_item=cobblemon:life_orb moves=dragonclaw,earthquake,stoneedge,fireblast"),
                 new Trainer("rival", "Rival", 2,
                         "snorlax held_item=cobblemon:leftovers moves=bodyslam,crunch,earthquake,rest",
                         "gyarados moves=waterfall,icefang,earthquake,dragondance",

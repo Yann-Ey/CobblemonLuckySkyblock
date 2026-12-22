@@ -3,11 +3,19 @@
 Version complète et à jour : https://claude.ai/artifact/SdigYxdVPXqATcyVj3xRN2
 
 1. **Poké Ball vivante** au-dessus du vide : chaque casse donne un bloc, un objet ou un Pokémon. Quatre paliers selon le nombre de casses (0, 150, 400, 750). Elle tremble trois fois avant un tirage rare.
-2. **Île du portail**, puis l'**End** : Giratina niveau 75 dans un sanctuaire.
-3. **Ligue** : Conseil des 4 (Glace, Combat, Spectre, Dragon ; 3 Pokémon chacun ; pas de soin entre les quatre), puis le **Rival** (6 Pokémon, niveau moyen du joueur + 2, Méga-Évolution).
+2. **Île du portail** (à faire), puis l'**End** : sanctuaire façon Monde Distorsion et Colonnes Lances, avec Giratina Forme Originelle niveau 75.
+3. **Tour de la Ligue** : l'anneau du sanctuaire devient un portail quand Giratina est capturé ou K.O. Il mène au pied de la tour. Au sommet attend le **Rival, un vrai joueur** (un ami de Yann). Pas de Conseil des 4.
+
+## L'End et la tour (fait)
+- `end/Sanctuary` calcule le décor, `end/DistortionWorld` le pose au premier lancement. L'End a son propre type de dimension : pas de dragon.
+- `end/GiratinaBoss` : il surgit quand un joueur entre dans l'arène. Les Balls rebondissent tant qu'il a plus d'un tiers de sa vie (sinon une Master Ball sauterait le combat).
+- `end/LeaguePortal` : le portail s'ouvre du centre vers le bord.
+- `end/LeagueTower` : la tour se pose petit à petit dès l'arrivée dans l'End. La plaque de pression du premier étage mène au sommet.
+- Tournage : `/lucky rival <joueur>` place l'ami au sommet. Sans Pokémon, il reçoit l'équipe du Rival au niveau moyen du challenger + 2. `/lucky giratina` et `/lucky portail` servent de plan de secours.
+- Une fois dans l'End, on ne revient à l'île qu'en mourant ; le portail reste ouvert.
 
 ## Dresseurs (fait)
-Un dresseur est un PNJ de Cobblemon (`trainer/TrainerBattles`). Son équipe vient de la config, son niveau suit la moyenne de l'équipe du joueur. `trainer/TrainerMega` lui fait utiliser la Méga-Évolution. Son apparence est celle du PNJ par défaut pour l'instant.
+Reste utile pour s'entraîner seul : `/lucky dresseur rival`. Un dresseur est un PNJ de Cobblemon (`trainer/TrainerBattles`). Son équipe vient de la config, son niveau suit la moyenne de l'équipe du joueur. `trainer/TrainerMega` lui fait utiliser la Méga-Évolution. Son apparence est celle du PNJ par défaut pour l'instant.
 
 ## La Ball (fait)
 - `ball/` : le bloc, son mouvement (`BallMotion`) et la casse (`LuckyBall`). Elle est indestructible : la casse est annulée et remplacée par un tirage.

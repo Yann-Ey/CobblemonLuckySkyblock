@@ -21,12 +21,12 @@
       }
     },
     "minecraft:the_end": {
-      "type": "minecraft:the_end",
+      "type": "cobblemonluckyskyblock:distortion",
       "generator": {
         "type": "cobblemonluckyskyblock:void",
         "biome_source": {
           "type": "minecraft:fixed",
-          "biome": "minecraft:the_end"
+          "biome": "cobblemonluckyskyblock:distortion"
         }
       }
     }
