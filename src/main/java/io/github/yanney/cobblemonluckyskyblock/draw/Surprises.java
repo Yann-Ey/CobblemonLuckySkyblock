@@ -4,6 +4,8 @@ import com.cobblemon.mod.common.CobblemonItems;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
+import io.github.yanney.cobblemonluckyskyblock.show.NoticePayload;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -68,7 +70,9 @@ public final class Surprises {
                 return;
             }
         }
-        Rewards.announce(level, ball, Component.translatable("surprise.cobblemonluckyskyblock." + id));
+        Rewards.cheer(level, ball);
+        Show.notice(level.getServer().getPlayerList().getPlayers(), id.equals(CANDY_RAIN) ? NoticePayload.STAR : NoticePayload.BOLT,
+                Component.translatable("surprise.cobblemonluckyskyblock." + id));
     }
 
     private static Draw wild(String species, int tier) {

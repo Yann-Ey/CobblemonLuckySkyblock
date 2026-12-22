@@ -11,6 +11,8 @@ import com.cobblemon.mod.common.pokemon.Pokemon;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import io.github.yanney.cobblemonluckyskyblock.mixin.AIBattleActorAccessor;
+import io.github.yanney.cobblemonluckyskyblock.show.NoticePayload;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import io.github.yanney.cobblemonluckyskyblock.trainer.TrainerBattles;
 import kotlin.Unit;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -19,12 +21,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +35,7 @@ import java.util.List;
  *
  * <ol>
  *   <li>Un joueur entre dans l'arène : le sol gronde pendant {@code giratinaRiseTicks}.</li>
- *   <li>Giratina surgit sous sa Forme Originelle, avec une barre de boss. Il ne quitte pas l'arène.</li>
+ *   <li>Giratina surgit sous sa Forme Originelle, avec sa barre de vie. Il ne quitte pas l'arène.</li>
  *   <li>Les Balls rebondissent sur lui tant qu'il a trop de vie ({@code giratinaCatchHealth}).</li>
  *   <li>Capturé ou K.O., il laisse le {@link LeaguePortal} s'ouvrir.</li>
  * </ol>
@@ -46,9 +46,9 @@ public final class GiratinaBoss {
     private static final float FACING_EAST = -90F;
     private static final double WAKE_DISTANCE = 13;
     private static final double LEASH = 16;
-    private static final double BAR_DISTANCE = 80;
 
-    private static ServerBossEvent bar;
+    /** Giratina, pour sa barre de vie. */
+    private static PokemonEntity present;
     /** Giratina était en combat au dernier contrôle. */
     private static boolean fighting;
 
@@ -57,7 +57,7 @@ public final class GiratinaBoss {
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(GiratinaBoss::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-            bar = null;
+            present = null;
             fighting = false;
         });
         CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, event -> {
@@ -79,7 +79,12 @@ public final class GiratinaBoss {
                     && healthRatio(target.getPokemon()) > LuckyConfig.get().giratinaCatchHealth) {
                 event.cancel();
                 if (event.getPokeBall().getOwner() instanceof ServerPlayer thrower) {
-                    thrower.displayClientMessage(Component.translatable("giratina.cobblemonluckyskyblock.too_strong"), true);
+                    Component text = Component.translatable("giratina.cobblemonluckyskyblock.too_strong");
+                    if (target.isBattling()) {
+                        thrower.displayClientMessage(text, true); // les notifications sont cachées pendant un combat
+                    } else {
+                        Show.notice(List.of(thrower), NoticePayload.BALL, text);
+                    }
                 }
             }
             return Unit.INSTANCE;
@@ -152,8 +157,7 @@ public final class GiratinaBoss {
         end.sendParticles(ParticleTypes.EXPLOSION_EMITTER, SPOT.getX() + 0.5, SPOT.getY() + 2, SPOT.getZ() + 0.5, 3, 2, 1, 2, 0);
         end.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, SPOT.getX() + 0.5, SPOT.getY() + 1, SPOT.getZ() + 0.5, 200, 3, 2, 3, 0.2);
         end.playSound(null, SPOT, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 5F, 0.5F);
-        Announce.title(end.players(), Component.translatable("giratina.cobblemonluckyskyblock.title"),
-                Component.translatable("giratina.cobblemonluckyskyblock.subtitle"));
+        Show.boss(end.players(), giratina.getPokemon());
         CobblemonLuckySkyblock.LOGGER.info("Giratina surgit (niveau {})", giratina.getPokemon().getLevel());
     }
 
@@ -168,7 +172,7 @@ public final class GiratinaBoss {
         }
     }
 
-    /** Tient la barre de boss, garde Giratina dans l'arène et repère sa défaite. */
+    /** Garde Giratina dans l'arène et repère sa défaite. */
     private static void watch(ServerLevel end, EndProgress progress) {
         if (!(end.getEntity(progress.giratinaEntity) instanceof PokemonEntity giratina)) {
             // Disparu alors que sa zone est chargée : on n'enferme pas le joueur dans l'End.
@@ -191,36 +195,23 @@ public final class GiratinaBoss {
                 // Défaite ou fuite du joueur : sans ça, il suffirait de revenir l'user combat après combat.
                 fighting = false;
                 giratina.getPokemon().heal();
-                Announce.actionBar(end.players(), Component.translatable("giratina.cobblemonluckyskyblock.recovers"));
+                Show.notice(end.players(), NoticePayload.STAR, Component.translatable("giratina.cobblemonluckyskyblock.recovers"));
             }
         }
         if (!giratina.isBattling() && !giratina.position().closerThan(Vec3.atBottomCenterOf(SPOT), LEASH)) {
             giratina.teleportTo(SPOT.getX() + 0.5, SPOT.getY(), SPOT.getZ() + 0.5);
             giratina.setDeltaMovement(Vec3.ZERO);
         }
-        updateBar(end, giratina);
+        present = giratina;
     }
 
-    private static void updateBar(ServerLevel end, PokemonEntity giratina) {
-        if (bar == null) {
-            bar = new ServerBossEvent(Component.translatable("giratina.cobblemonluckyskyblock.title"),
-                    BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
-            bar.setDarkenScreen(true);
-        }
-        bar.setProgress(healthRatio(giratina.getPokemon()));
-        for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
-            if (player.level() != end || player.distanceTo(giratina) > BAR_DISTANCE) {
-                bar.removePlayer(player);
-            }
-        }
-        for (ServerPlayer player : end.players()) {
-            if (player.distanceTo(giratina) <= BAR_DISTANCE) {
-                bar.addPlayer(player);
-            }
-        }
+    /** Giratina quand il est dans l'arène, sinon {@code null}. */
+    public static PokemonEntity present() {
+        return present != null && !present.isRemoved() ? present : null;
     }
 
-    private static float healthRatio(Pokemon pokemon) {
+    /** Part de vie restante, de 0 à 1. */
+    public static float healthRatio(Pokemon pokemon) {
         return Math.clamp((float) pokemon.getCurrentHealth() / Math.max(1, pokemon.getMaxHealth()), 0F, 1F);
     }
 
@@ -230,10 +221,7 @@ public final class GiratinaBoss {
         }
         progress.giratinaBeaten = true;
         progress.setDirty();
-        if (bar != null) {
-            bar.removeAllPlayers();
-            bar = null;
-        }
+        present = null;
         CobblemonLuckySkyblock.LOGGER.info("Giratina battu : le portail s'ouvre");
         LeaguePortal.open(server);
     }

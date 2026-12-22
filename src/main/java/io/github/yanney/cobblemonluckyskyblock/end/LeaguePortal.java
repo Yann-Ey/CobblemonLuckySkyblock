@@ -1,6 +1,7 @@
 package io.github.yanney.cobblemonluckyskyblock.end;
 
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -44,7 +45,7 @@ public final class LeaguePortal {
         progress.portalRadius = 0;
         progress.setDirty();
         end.playSound(null, Sanctuary.RING_CENTER, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 5F, 0.8F);
-        Announce.title(end.players(), Component.translatable("portal.cobblemonluckyskyblock.title"),
+        Show.sign(end.players(), Component.translatable("portal.cobblemonluckyskyblock.title"),
                 Component.translatable("portal.cobblemonluckyskyblock.subtitle"));
         return true;
     }

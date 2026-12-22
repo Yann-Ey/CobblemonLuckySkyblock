@@ -12,3 +12,5 @@
 | 2026-12-22 | Fin : portail après Giratina, Tour de la Ligue dans l'End, pas de Conseil des 4, un ami de Yann au sommet (remplace la ligne du 21/12) | Yann |
 | 2026-12-22 | Tour reprise de « Radical Gyms & Structures » (MIT), blocs CobbleFurnies remplacés pour ne pas exiger ce mod | Claude |
 | 2026-12-22 | Giratina non capturable au-dessus d'un tiers de sa vie | Claude, à confirmer |
+| 2026-12-22 | Interfaces communes à tous les mods : pas de barre en haut, compteur discret, touche pour cacher, duel et Panthéon | Yann |
+| 2026-12-22 | Le compteur de casses disparaît dans l'End, où seule la vie de Giratina compte | Claude, à confirmer |
