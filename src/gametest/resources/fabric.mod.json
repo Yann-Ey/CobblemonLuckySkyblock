@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cobblemonluckyskyblock-gametest",
+  "version": "1.0.0",
+  "name": "Cobblemon Lucky Skyblock - tests en jeu",
+  "environment": "*",
+  "entrypoints": { "main": ["io.github.yanney.cobblemonluckyskyblock.gametest.GameTestSetup"], "fabric-gametest": ["io.github.yanney.cobblemonluckyskyblock.gametest.TrainerGameTest"] },
+  "depends": { "cobblemonluckyskyblock": "*", "fabric-gametest-api-v1": "*" }
+}
