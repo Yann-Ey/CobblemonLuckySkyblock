@@ -1,0 +1,22 @@
+# Pièges connus (à lire avant de coder)
+
+- **Cobblemon 1.8 en dev** : il faut GraalVM en `localRuntime` (sinon le jeu se fige au chargement, `NoClassDefFoundError: org/graalvm/polyglot/HostAccess`).
+- **Serveur de dev** : icu4j (bibliothèque client de Minecraft) est retiré par Loom ; GraalVM en a besoin → `devServerExtra` dans build.gradle. Testé par `tools/ci/server-smoke.sh` en CI.
+- **Fonctions Kotlin de Cobblemon depuis Java** : compagnon → `PokemonProperties.Companion.parse(...)` ; paramètres par défaut non générés → les passer tous (`createEntity(level, null)`) ; observables → `subscribe(Priority.NORMAL, e -> { ...; return Unit.INSTANCE; })`.
+- **Ne jamais recompiler pendant qu'un jeu de test tourne** (jar verrouillé sous Windows, crash).
+- Noms français des Pokémon : vérifier (ex. Lewsor = Elgyem, Neitram = Beheeyem).
+- **`implemented: true` dans les sources Cobblemon ≠ modèle livré** : Cobblemon 1.8.4 n'a pas de modèle pour Deoxys et Heatran. Toujours vérifier `assets/cobblemon/bedrock/pokemon/models/<n°>_<nom>/` dans le jar. Modèles fournis par Complete Cobblemon Collection.
+- **GameTest** : deux tests qui touchent le même état global (le combat du Rival, plus tard la Poké Ball) doivent avoir des `batch` différents, sinon ils tournent en même temps et se marchent dessus.
+- **Pokémon volant créé par le mod** : il peut cesser de voler et tomber dans le vide → `setBehaviourFlag(FLYING, true)` + un sol sous lui + remise en place s'il tombe.
+
+## Méga-Évolution d'un dresseur (prouvée le 2026-12-22)
+L'IA de Cobblemon n'utilise jamais les gimmicks. `BattleActorMixin` ajoute `gimmickID = "mega"` à la première attaque du Pokémon qui peut méga-évoluer (gemme de Mega Showdown tenue). La transformation passe par Showdown : `TrainerGameTest` vérifie la ligne `|-mega|` dans le journal du combat. `MegaGimmick.megaEvolveInBattle` seul ne change que le **modèle**, pas les stats.
+
+## Mega Showdown en dev et dans les GameTests (2026-12-22)
+- `owo-lib` a besoin de ses jars imbriqués (`NoClassDefFoundError: io/wispforest/endec/util/MapCarrier`), que le mode dev ne charge pas → tâche `extractOwoLibs`.
+- `owo-lib` pose la question de l'EULA dans la console : un serveur sans écran attend pour toujours → `eula.txt` écrit avant `runGametest`.
+- Ses registres se chargent sur un évènement d'Architectury qui ne part pas sur le serveur de GameTest → `GameTestSetup`.
+- Le vrai serveur et le vrai jeu ne sont pas concernés par ces trois points.
+
+## Mixin client sans refmap = crash dans le vrai jeu (2026-12-21)
+Avec `splitEnvironmentSourceSets`, Loom écrit un refmap par source set (`client-<nom>-refmap.json`). Un mixin client déclaré dans la config du source set main utilise le refmap main, où il n'est pas : le jeu de test marche (noms lisibles), le vrai jeu plante. Les mixins client vont dans `src/client/resources/cobblemonluckyskyblock.client.mixins.json`. `tools/ci/check_jar.py` le vérifie dans la CI. Toujours tester le .jar final dans un vrai profil avant tournage.

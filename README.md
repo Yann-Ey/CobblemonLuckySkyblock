@@ -1,2 +1,19 @@
-# CobblemonLuckySkyblock
-CobblemonLuckySkyblock
+# Cobblemon Lucky Skyblock
+
+Mod Fabric 1.21.1 pour Cobblemon 1.8.4, pensé pour une aventure solo filmée : une Poké Ball vivante au-dessus du vide donne à chaque casse un bloc, un objet ou un Pokémon. Ensuite viennent l'End et Giratina, puis le Conseil des 4 et le Rival.
+
+## État
+- [x] Monde vide « Lucky Skyblock » avec un bloc de départ (provisoire)
+- [x] Combat contre un dresseur joué par le jeu, avec une vraie Méga-Évolution
+- [ ] Poké Ball vivante, paliers et tirages
+- [ ] Île du portail, End et Giratina
+- [ ] Ligue complète et écran de fin
+
+## Essayer un dresseur
+Avec au moins un Pokémon dans l'équipe et les commandes activées : `/lucky dresseur rival` (ou `glace`, `combat`, `spectre`, `dragon`).
+Les équipes et les niveaux se règlent dans `config/cobblemonluckyskyblock.json`.
+
+## Mods nécessaires
+Fabric API, Fabric Language Kotlin, Cobblemon 1.8.4. Pour la partie complète : Mega Showdown (avec Accessories, oωo et Architectury) et Complete Cobblemon Collection (modèle de Giratina).
+
+Documentation : [conception](docs/conception.md), [décisions](docs/decisions.md), [pièges](docs/pitfalls.md), [tests](docs/tests.md).
