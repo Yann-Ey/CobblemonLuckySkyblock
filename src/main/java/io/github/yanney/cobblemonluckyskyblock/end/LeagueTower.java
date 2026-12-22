@@ -6,8 +6,11 @@ import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.storage.party.PlayerPartyStore;
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor;
+import com.cobblemon.mod.common.battles.pokemon.BattlePokemon;
+import com.cobblemon.mod.common.pokemon.Pokemon;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import io.github.yanney.cobblemonluckyskyblock.trainer.TrainerBattles;
 import kotlin.Unit;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -215,7 +218,7 @@ public final class LeagueTower {
         }
         finish(end);
         move(end, player, FOOT, SOUTH);
-        Announce.title(List.of(player), Component.translatable("tower.cobblemonluckyskyblock.title"),
+        Show.sign(List.of(player), Component.translatable("tower.cobblemonluckyskyblock.title"),
                 Component.translatable("tower.cobblemonluckyskyblock.subtitle"));
     }
 
@@ -226,8 +229,7 @@ public final class LeagueTower {
         if (rival != null && rival != player && rival.level() == end && rival.position().closerThan(TOP, TOP_RANGE)) {
             end.playSound(null, BlockPos.containing(RIVAL_SPOT), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 3F, 0.8F);
             end.sendParticles(ParticleTypes.END_ROD, RIVAL_SPOT.x, RIVAL_SPOT.y + 1, RIVAL_SPOT.z, 150, 2, 2, 2, 0.15);
-            Announce.title(List.of(player, rival), Component.translatable("rival.cobblemonluckyskyblock.title"),
-                    Component.translatable("rival.cobblemonluckyskyblock.versus", player.getName(), rival.getName()));
+            Show.versus(List.of(player, rival), player, rival);
         }
     }
 
@@ -277,8 +279,14 @@ public final class LeagueTower {
         end.playSound(null, winner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 3F, 1F);
         end.playSound(null, winner.blockPosition(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 3F, 1F);
         end.sendParticles(ParticleTypes.FIREWORK, winner.getX(), winner.getY() + 3, winner.getZ(), 300, 3, 2, 3, 0.2);
-        Announce.title(end.players(), Component.translatable("champion.cobblemonluckyskyblock.title", winner.getName()),
-                Component.translatable("champion.cobblemonluckyskyblock.subtitle"));
+        List<Pokemon> team = team(winners);
+        Show.hall(end.players(), Component.translatable("champion.cobblemonluckyskyblock.title", winner.getName()),
+                Show.side(winner.getGameProfile().getName(), team), team, Show.side(loser.getGameProfile().getName(), team(losers)));
+    }
+
+    /** L'équipe alignée, dans son état de fin de combat. */
+    private static List<Pokemon> team(List<BattleActor> actors) {
+        return actors.getFirst().getPokemonList().stream().map(BattlePokemon::getEffectedPokemon).toList();
     }
 
     private static ServerPlayer player(List<BattleActor> actors) {

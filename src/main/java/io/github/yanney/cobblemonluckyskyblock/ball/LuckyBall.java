@@ -7,14 +7,13 @@ import io.github.yanney.cobblemonluckyskyblock.draw.Draw;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyDraws;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyState;
 import io.github.yanney.cobblemonluckyskyblock.draw.Rewards;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,6 +24,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+
+import java.util.List;
 
 /** Enregistre la Poké Ball vivante et décide de ce qui se passe à chaque casse. */
 public final class LuckyBall {
@@ -66,7 +67,6 @@ public final class LuckyBall {
         }
         Draw draw = LuckyDraws.next(world, state);
         release(world, pos, draw);
-        player.displayClientMessage(progress(state.breaks(), tier), true);
     }
 
     /**
@@ -93,17 +93,7 @@ public final class LuckyBall {
         world.playSound(null, pos, CobblemonSounds.EVOLUTION_NOTIFICATION, SoundSource.BLOCKS, 1F, 1F);
         world.playSound(null, pos, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 1F, 1F);
         world.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 80, 0.5, 0.4, 0.5, 0.2);
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("ball.cobblemonluckyskyblock.evolves")));
-        player.connection.send(new ClientboundSetTitleTextPacket(tierName(tier)));
-    }
-
-    private static Component progress(int breaks, int tier) {
-        return tier < LuckyConfig.get().tiers.size()
-                ? Component.translatable("ball.cobblemonluckyskyblock.progress", tierName(tier), breaks, LuckyConfig.get().tiers.get(tier).fromBreak)
-                : Component.translatable("ball.cobblemonluckyskyblock.progress_last", tierName(tier), breaks);
-    }
-
-    private static Component tierName(int tier) {
-        return Component.translatable("ball.cobblemonluckyskyblock.tier." + tier);
+        Show.sign(List.of(player), Component.translatable("ball.cobblemonluckyskyblock.tier." + tier),
+                Component.translatable("ball.cobblemonluckyskyblock.evolves"));
     }
 }

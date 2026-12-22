@@ -8,6 +8,7 @@ import io.github.yanney.cobblemonluckyskyblock.end.DistortionWorld;
 import io.github.yanney.cobblemonluckyskyblock.end.GiratinaBoss;
 import io.github.yanney.cobblemonluckyskyblock.end.LeaguePortal;
 import io.github.yanney.cobblemonluckyskyblock.end.LeagueTower;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import io.github.yanney.cobblemonluckyskyblock.world.PortalIsland;
 import io.github.yanney.cobblemonluckyskyblock.world.StartingIsland;
 import io.github.yanney.cobblemonluckyskyblock.world.VoidChunkGenerator;
@@ -41,6 +42,7 @@ public final class CobblemonLuckySkyblock implements ModInitializer {
         LuckyConfig.load();
         // Avant le chargement des mondes : le type de monde (world_preset) y fait référence.
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("void"), VoidChunkGenerator.CODEC);
+        Show.register();
         LuckyBall.register();
         Surprises.register();
         StartingIsland.register();

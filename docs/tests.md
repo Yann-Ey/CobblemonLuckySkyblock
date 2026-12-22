@@ -14,6 +14,7 @@
 - [ ] Sons.
 - [ ] `/lucky dresseur rival` : modèle du dresseur, distance, animation de la Méga.
 - [x] Giratina, rebond de la Ball, portail, tour, combat final avec un second joueur simulé (22/12, vrai client, choix de combat automatiques).
+- [x] Compteur, touche H, notifications, entrée de Giratina, duel et Panthéon (22/12, deux vrais jeux connectés, pilotés automatiquement).
 - [ ] Combat final avec deux vrais joueurs.
 - [ ] Difficulté de Giratina et du Rival.
 - [ ] Le type de monde « Lucky Skyblock Cobblemon » apparaît à la création.

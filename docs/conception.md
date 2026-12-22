@@ -14,6 +14,16 @@ Version complète et à jour : https://claude.ai/artifact/SdigYxdVPXqATcyVj3xRN2
 - Tournage : `/lucky rival <joueur>` place l'ami au sommet. Sans Pokémon, il reçoit l'équipe du Rival au niveau moyen du challenger + 2. `/lucky giratina` et `/lucky portail` servent de plan de secours.
 - Une fois dans l'End, on ne revient à l'île qu'en mourant ; le portail reste ouvert.
 
+## Interfaces (fait)
+Style commun aux mods de Yann, repris de CobblemonShinyRace : ni barre en haut ni cadre pendant le jeu.
+- `show/` (serveur) : `HudSync` envoie le compteur et la vie de Giratina, `Show` lance les scènes et les notifications.
+- `gui/` (client) : `LuckyHud` dessine le compteur en bas à droite et la barre de Giratina. La touche H cache tout, et le choix est gardé.
+- `gui/Notices` : une image et deux ou trois mots pour un objet rare, un Pokémon rare ou une surprise.
+- `gui/Scenes` : entrée de Giratina, écran de duel au sommet de la tour, Panthéon du vainqueur, et enseigne en bois pour un nouveau palier, le portail et l'arrivée à la tour.
+- L'affichage est caché pendant un combat Cobblemon.
+- Les Pokémon du Panthéon sont en pixel art avec le pack de textures privé de Yann, sinon ce sont les modèles 3D de Cobblemon.
+- L'image des icônes et du bois se régénère avec `python3 tools/assets/fairground.py`.
+
 ## Dresseurs (fait)
 Reste utile pour s'entraîner seul : `/lucky dresseur rival`. Un dresseur est un PNJ de Cobblemon (`trainer/TrainerBattles`). Son équipe vient de la config, son niveau suit la moyenne de l'équipe du joueur. `trainer/TrainerMega` lui fait utiliser la Méga-Évolution. Son apparence est celle du PNJ par défaut pour l'instant.
 

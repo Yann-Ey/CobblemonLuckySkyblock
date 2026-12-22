@@ -3,7 +3,7 @@
   "id": "cobblemonluckyskyblock",
   "version": "${version}",
   "name": "Cobblemon Lucky Skyblock",
-  "description": "Une Poké Ball vivante au-dessus du vide : chaque casse donne un bloc, un objet ou un Pokémon. Puis l'End, le Conseil des 4 et le Rival.",
+  "description": "Une Poké Ball vivante au-dessus du vide : chaque casse donne un bloc, un objet ou un Pokémon. puis l'End, Giratina et la Tour de la Ligue.",
   "authors": ["Yann-Ey"],
   "contact": { "sources": "https://github.com/Yann-Ey/CobblemonLuckySkyblock" },
   "license": "All-Rights-Reserved",

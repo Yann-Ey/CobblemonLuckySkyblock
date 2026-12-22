@@ -5,6 +5,8 @@ import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
+import io.github.yanney.cobblemonluckyskyblock.show.NoticePayload;
+import io.github.yanney.cobblemonluckyskyblock.show.Show;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -51,7 +53,8 @@ public final class Rewards {
         }
         level.playSound(null, ball, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 0.8F);
         if (draw.rare()) {
-            announce(level, ball, Component.translatable("ball.cobblemonluckyskyblock.rare_item", item.getDescription()));
+            cheer(level, ball);
+            Show.notice(level.getServer().getPlayerList().getPlayers(), new ItemStack(item), item.getDescription());
         }
     }
 
@@ -90,7 +93,8 @@ public final class Rewards {
         level.playSound(null, ball, draw.shiny() ? CobblemonSounds.POKE_BALL_SHINY_SEND_OUT : CobblemonSounds.POKE_BALL_SEND_OUT,
                 SoundSource.NEUTRAL, 1F, 1F);
         if (draw.rare()) {
-            announce(level, ball, Component.translatable(draw.shiny()
+            cheer(level, ball);
+            Show.notice(level.getServer().getPlayerList().getPlayers(), draw.shiny() ? NoticePayload.SPARKLE : NoticePayload.BALL, Component.translatable(draw.shiny()
                     ? "ball.cobblemonluckyskyblock.rare_shiny" : "ball.cobblemonluckyskyblock.rare_pokemon",
                     entity.getPokemon().getSpecies().getTranslatedName(), draw.level()));
         }
@@ -111,8 +115,8 @@ public final class Rewards {
         return spots.isEmpty() ? Vec3.atBottomCenterOf(ball.above()) : spots.get(LuckyDraws.random().nextInt(spots.size()));
     }
 
-    static void announce(ServerLevel level, BlockPos ball, Component message) {
+    /** Petit son de réussite, pour tout ce qui sort de l'ordinaire. */
+    static void cheer(ServerLevel level, BlockPos ball) {
         level.playSound(null, ball, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8F, 1F);
-        level.getServer().getPlayerList().broadcastSystemMessage(message, false);
     }
 }
