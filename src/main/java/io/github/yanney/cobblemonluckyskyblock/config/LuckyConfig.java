@@ -2,6 +2,7 @@ package io.github.yanney.cobblemonluckyskyblock.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyDraws;
@@ -13,6 +14,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +27,13 @@ public final class LuckyConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("cobblemonluckyskyblock.json");
 
+    /** À augmenter quand l'équilibre par défaut change : l'ancien fichier est mis de côté, sinon il cacherait les nouveaux réglages. */
+    private static final int VERSION = 2;
+
     private static LuckyConfig instance = new LuckyConfig();
+
+    /** Version de ces réglages (voir {@link #VERSION}), à ne pas modifier. */
+    public int version = VERSION;
 
     /** Hauteur (Y) du bloc de départ. */
     public int startY = 64;
@@ -68,8 +76,13 @@ public final class LuckyConfig {
     /** Hauteur (Y) du portail de l'île. */
     public int portalIslandY = 80;
 
-    /** Giratina, au format Cobblemon. */
-    public String giratina = "giratina level=75 orb_forme=origin moves=shadowforce,dragonclaw,earthpower,aurasphere";
+    /** Giratina, au format Cobblemon. Son niveau est un minimum (voir {@link #giratinaLevelOffset}). */
+    public String giratina = "giratina level=75 orb_forme=origin moves=shadowforce,dragonclaw,earthpower,aurasphere"
+            + " hp_iv=31 defence_iv=31 special_defence_iv=31 hp_ev=252";
+    /** Si l'équipe du joueur est forte, Giratina monte à sa moyenne + ce nombre. Sinon il tombait en deux tours. */
+    public int giratinaLevelOffset = 5;
+    /** Force de l'IA de Giratina, de 0 (au hasard) à 5 (la meilleure). */
+    public int giratinaSkill = 5;
     /** Durée du grondement avant que Giratina surgisse, en ticks. */
     public int giratinaRiseTicks = 80;
     /** Part de vie sous laquelle Giratina peut être capturé (0,33 = un tiers). Au-dessus, les Balls rebondissent. */
@@ -297,6 +310,8 @@ public final class LuckyConfig {
                 new Guarantee("minecraft:oak_sapling", 1, 25),
                 new Guarantee("minecraft:cobblestone", 8, 35),
                 new Guarantee("minecraft:water_bucket", 1, 80),
+                new Guarantee("cobblemon:healing_machine", 1, 180),
+                new Guarantee("cobblemon:pc", 1, 220),
                 new Guarantee(LuckyDraws.FLYING, 1, 300),
                 new Guarantee("mega_showdown:mega_bracelet", 1, 450)));
         // 12 yeux pour le portail et 2 de secours (un œil lancé casse une fois sur cinq), un par un pendant l'Hyper Ball.
@@ -344,9 +359,12 @@ public final class LuckyConfig {
     public static void load() {
         if (Files.exists(FILE)) {
             try (Reader reader = Files.newBufferedReader(FILE, StandardCharsets.UTF_8)) {
-                LuckyConfig read = GSON.fromJson(reader, LuckyConfig.class);
-                if (read != null) {
-                    instance = read;
+                JsonObject json = GSON.fromJson(reader, JsonObject.class);
+                if (json != null && json.has("version") && json.get("version").getAsInt() >= VERSION) {
+                    instance = GSON.fromJson(json, LuckyConfig.class);
+                } else {
+                    Files.copy(FILE, FILE.resolveSibling(FILE.getFileName() + ".ancien"), StandardCopyOption.REPLACE_EXISTING);
+                    CobblemonLuckySkyblock.LOGGER.warn("Réglages d'une ancienne version : remplacés, copie gardée dans {}.ancien", FILE.getFileName());
                 }
             } catch (IOException | JsonParseException e) {
                 CobblemonLuckySkyblock.LOGGER.error("Config illisible, valeurs par défaut utilisées : {}", FILE, e);

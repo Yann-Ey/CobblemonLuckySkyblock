@@ -13,6 +13,7 @@ import kotlin.Unit;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -58,6 +59,8 @@ public final class LeagueTower {
     static final BlockPos ORIGIN = new BlockPos(-1036, 40, -36);
     /** Au pied, sur le parvis, face à l'entrée. */
     static final Vec3 FOOT = Vec3.atLowerCornerOf(ORIGIN).add(36.5, 2, 4.5);
+    /** Machine de soin au pied : on sort du combat contre Giratina, et le Rival attend en haut. */
+    static final BlockPos HEALER = ORIGIN.offset(33, 2, 6);
     /** Plaque de pression du premier étage. */
     static final BlockPos LIFT = ORIGIN.offset(36, 11, 61);
     /** Arrivée au sommet, face au Rival. */
@@ -112,6 +115,8 @@ public final class LeagueTower {
                 arrive(player);
             } else if (!player.isSpectator() && player.blockPosition().equals(LIFT)) {
                 rideToTop(player, progress);
+            } else {
+                Camp.tick(player);
             }
         }
     }
@@ -132,6 +137,7 @@ public final class LeagueTower {
         }
         progress.towerPlaced = stop;
         if (stop == plan.size()) {
+            Camp.healer(end, HEALER, Direction.NORTH);
             progress.towerDone = true;
             CobblemonLuckySkyblock.LOGGER.info("Tour de la Ligue posée : {} blocs", stop);
             plan = null;

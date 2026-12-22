@@ -26,3 +26,9 @@ Avec `splitEnvironmentSourceSets`, Loom écrit un refmap par source set (`client
 
 ## Téléporter depuis `entityInside` (2026-12-22)
 - **Téléporter depuis `entityInside`** : dans la même dimension, Minecraft remet ensuite la position du pas en cours et annule la téléportation (constaté avec le portail de la Ligue). Noter le joueur et le déplacer à la fin du tick.
+
+## Un Pokémon sauvage joue au hasard, même un boss (2026-12-22)
+Cobblemon donne `RandomBattleAI` à tout Pokémon sauvage. Giratina perdait donc contre n'importe quelle équipe de fin de partie. `GiratinaBoss.sharpen` lui met `StrongBattleAI` sur `BATTLE_STARTED_PRE`, via `AIBattleActorAccessor`.
+
+## Le fichier de config garde les anciennes valeurs (2026-12-22)
+Les valeurs par défaut sont écrites dans le fichier au premier lancement : les changer dans le code ne fait rien chez quelqu'un qui a déjà joué. Augmenter `LuckyConfig.VERSION` à chaque changement d'équilibre.

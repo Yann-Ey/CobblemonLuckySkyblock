@@ -65,13 +65,18 @@ public final class TrainerBattles {
 
     /** Niveau des Pokémon du dresseur : moyenne de l'équipe du joueur + écart du dresseur, entre 1 et 100. */
     public static int levelFor(ServerPlayer player, LuckyConfig.Trainer trainer) {
+        return levelFor(player, trainer.levelOffset);
+    }
+
+    /** Moyenne de l'équipe du joueur + un écart, entre 1 et 100. */
+    public static int levelFor(ServerPlayer player, int offset) {
         int sum = 0;
         int count = 0;
         for (Pokemon pokemon : Cobblemon.INSTANCE.getStorage().getParty(player)) {
             sum += pokemon.getLevel();
             count++;
         }
-        return scaledLevel(sum, count, trainer.levelOffset);
+        return scaledLevel(sum, count, offset);
     }
 
     /** Calcul pur de {@link #levelFor}, séparé pour les tests unitaires. */

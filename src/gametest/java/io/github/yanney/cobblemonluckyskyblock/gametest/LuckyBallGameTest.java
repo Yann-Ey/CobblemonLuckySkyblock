@@ -11,6 +11,7 @@ import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
 import io.github.yanney.cobblemonluckyskyblock.draw.Draw;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyDraws;
 import io.github.yanney.cobblemonluckyskyblock.draw.LuckyState;
+import io.github.yanney.cobblemonluckyskyblock.draw.Rewards;
 import io.github.yanney.cobblemonluckyskyblock.draw.Surprises;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
@@ -148,5 +149,18 @@ public class LuckyBallGameTest implements FabricGameTest {
     private static long count(GameTestHelper helper, AABB box, String species) {
         return helper.getLevel().getEntitiesOfClass(PokemonEntity.class, box).stream()
                 .filter(p -> p.getPokemon().getSpecies().getResourceIdentifier().getPath().equals(species)).count();
+    }
+
+    /** Les objets nécessaires pour finir ne s'effacent pas par terre, même avec un inventaire plein. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void neededItemsNeverDespawn(GameTestHelper helper) {
+        BlockPos ball = helper.absolutePos(BALL);
+        Rewards.give(helper.getLevel(), ball, new Draw(Draw.Kind.ITEM, "minecraft:ender_eye", 1, 0, false, false));
+        Rewards.give(helper.getLevel(), ball, new Draw(Draw.Kind.BLOCK, "minecraft:cobblestone", 1, 0, false, false));
+        for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(ball).inflate(2))) {
+            boolean forever = item.getAge() < -30_000; // âge que Minecraft donne aux objets éternels
+            helper.assertTrue(forever == item.getItem().is(Items.ENDER_EYE), item.getItem() + " : âge " + item.getAge());
+        }
+        helper.succeed();
     }
 }

@@ -1,12 +1,17 @@
 package io.github.yanney.cobblemonluckyskyblock.end;
 
 import com.cobblemon.mod.common.api.Priority;
+import com.cobblemon.mod.common.api.battles.model.actor.BattleActor;
 import com.cobblemon.mod.common.api.events.CobblemonEvents;
 import com.cobblemon.mod.common.api.pokemon.PokemonProperties;
+import com.cobblemon.mod.common.battles.actor.PokemonBattleActor;
+import com.cobblemon.mod.common.battles.ai.StrongBattleAI;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import io.github.yanney.cobblemonluckyskyblock.CobblemonLuckySkyblock;
 import io.github.yanney.cobblemonluckyskyblock.config.LuckyConfig;
+import io.github.yanney.cobblemonluckyskyblock.mixin.AIBattleActorAccessor;
+import io.github.yanney.cobblemonluckyskyblock.trainer.TrainerBattles;
 import kotlin.Unit;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -44,18 +49,27 @@ public final class GiratinaBoss {
     private static final double BAR_DISTANCE = 80;
 
     private static ServerBossEvent bar;
+    /** Giratina était en combat au dernier contrôle. */
+    private static boolean fighting;
 
     private GiratinaBoss() {}
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(GiratinaBoss::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> bar = null);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            bar = null;
+            fighting = false;
+        });
         CobblemonEvents.POKEMON_CAPTURED.subscribe(Priority.NORMAL, event -> {
             MinecraftServer server = event.getPlayer().getServer();
             EndProgress progress = EndProgress.get(server);
             if (event.getPokemon().getUuid().equals(progress.giratinaPokemon)) {
                 beaten(server, progress);
             }
+            return Unit.INSTANCE;
+        });
+        CobblemonEvents.BATTLE_STARTED_PRE.subscribe(Priority.NORMAL, event -> {
+            event.getBattle().getActors().forEach(GiratinaBoss::sharpen);
             return Unit.INSTANCE;
         });
         CobblemonEvents.THROWN_POKEBALL_HIT.subscribe(Priority.NORMAL, event -> {
@@ -70,6 +84,14 @@ public final class GiratinaBoss {
             }
             return Unit.INSTANCE;
         });
+    }
+
+    /** Donne une vraie IA à Giratina, que Cobblemon ferait jouer au hasard comme tout Pokémon sauvage. */
+    private static void sharpen(BattleActor actor) {
+        if (actor instanceof PokemonBattleActor wild && wild.getEntity() != null
+                && wild.getEntity().getUUID().equals(EndProgress.get(wild.getEntity().getServer()).giratinaEntity)) {
+            ((AIBattleActorAccessor) wild).cobblemonluckyskyblock$setBattleAI(new StrongBattleAI(LuckyConfig.get().giratinaSkill));
+        }
     }
 
     /** Réveille Giratina tout de suite. @return faux s'il est déjà là ou déjà battu */
@@ -116,6 +138,7 @@ public final class GiratinaBoss {
 
     private static void rise(ServerLevel end, EndProgress progress) {
         PokemonEntity giratina = PokemonProperties.Companion.parse(LuckyConfig.get().giratina).createEntity(end, null);
+        adaptLevel(end, giratina.getPokemon());
         giratina.moveTo(SPOT.getX() + 0.5, SPOT.getY(), SPOT.getZ() + 0.5, FACING_EAST, 0F);
         giratina.setYHeadRot(FACING_EAST);
         giratina.setPersistenceRequired();
@@ -134,6 +157,17 @@ public final class GiratinaBoss {
         CobblemonLuckySkyblock.LOGGER.info("Giratina surgit (niveau {})", giratina.getPokemon().getLevel());
     }
 
+    /** Monte Giratina au-dessus de l'équipe la plus forte présente. Il ne descend jamais sous le niveau de la config. */
+    private static void adaptLevel(ServerLevel end, Pokemon giratina) {
+        int offset = LuckyConfig.get().giratinaLevelOffset;
+        int level = end.players().stream().filter(player -> !player.isSpectator())
+                .mapToInt(player -> TrainerBattles.levelFor(player, offset)).max().orElse(1);
+        if (level > giratina.getLevel()) {
+            giratina.setLevel(level);
+            giratina.heal();
+        }
+    }
+
     /** Tient la barre de boss, garde Giratina dans l'arène et repère sa défaite. */
     private static void watch(ServerLevel end, EndProgress progress) {
         if (!(end.getEntity(progress.giratinaEntity) instanceof PokemonEntity giratina)) {
@@ -148,6 +182,17 @@ public final class GiratinaBoss {
         if (giratina.getPokemon().isFainted()) {
             beaten(end.getServer(), progress);
             return;
+        }
+        if (giratina.isBattling()) {
+            fighting = true;
+        } else {
+            adaptLevel(end, giratina.getPokemon()); // à chaque contrôle : l'équipe a pu progresser depuis la dernière visite
+            if (fighting) {
+                // Défaite ou fuite du joueur : sans ça, il suffirait de revenir l'user combat après combat.
+                fighting = false;
+                giratina.getPokemon().heal();
+                Announce.actionBar(end.players(), Component.translatable("giratina.cobblemonluckyskyblock.recovers"));
+            }
         }
         if (!giratina.isBattling() && !giratina.position().closerThan(Vec3.atBottomCenterOf(SPOT), LEASH)) {
             giratina.teleportTo(SPOT.getX() + 0.5, SPOT.getY(), SPOT.getZ() + 0.5);
