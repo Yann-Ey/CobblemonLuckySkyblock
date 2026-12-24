@@ -22,3 +22,7 @@ Les équipes et les niveaux se règlent dans `config/cobblemonluckyskyblock.json
 Fabric API, Fabric Language Kotlin, Cobblemon 1.8.4. Pour la partie complète : Mega Showdown (avec Accessories, oωo et Architectury) et Complete Cobblemon Collection (modèle de Giratina).
 
 Documentation : [conception](docs/conception.md), [décisions](docs/decisions.md), [pièges](docs/pitfalls.md), [tests](docs/tests.md).
+
+## Logo
+
+Leveinard dans une Poké Ball ouverte, un bloc « ? » dans les mains, photographié dans le jeu avec le Studio photo de [BrollStudio](https://github.com/Yann-Ey/BrollStudio). Le modèle de Leveinard vient de [Cobblemon](https://modrinth.com/mod/cobblemon), sous licence [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/deed.fr) : pas d'usage commercial du logo.
