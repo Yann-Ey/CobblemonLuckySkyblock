@@ -16,3 +16,4 @@
 | 2026-12-22 | Le compteur de casses disparaît dans l'End, où seule la vie de Giratina compte | Claude, à confirmer |
 
 - La touche de combat de Cobblemon (R) est libérée toute seule au lancement : les raccourcis d'autres mods (Iris, JEI…) restés par défaut dessus sont retirés.
+- Les grands moments de la partie sont annoncés au mod B-roll s'il est installé (`BrollMarks`, côté client), pour les repères et les plans extérieurs ; ni paquet réseau ni dépendance en plus.
