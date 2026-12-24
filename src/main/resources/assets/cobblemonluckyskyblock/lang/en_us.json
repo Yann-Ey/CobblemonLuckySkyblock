@@ -29,5 +29,7 @@
   "command.cobblemonluckyskyblock.not_now": "Impossible maintenant : c'est déjà fait, ou ce monde n'est pas un Lucky Skyblock.",
   "scene.cobblemonluckyskyblock.level": "Niv. %s",
   "key.cobblemonluckyskyblock.hud": "Afficher ou cacher le compteur",
-  "key.categories.cobblemonluckyskyblock": "Lucky Skyblock Cobblemon"
+  "key.categories.cobblemonluckyskyblock": "Lucky Skyblock Cobblemon",
+  "broll.cobblemonluckyskyblock.item": "Rare item: %s",
+  "broll.cobblemonluckyskyblock.versus": "%s vs %s"
 }

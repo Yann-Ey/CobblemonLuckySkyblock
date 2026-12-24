@@ -50,8 +50,14 @@ public final class LuckyHud {
 
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(HudPayload.TYPE, (payload, context) -> context.client().execute(() -> receive(payload)));
-        ClientPlayNetworking.registerGlobalReceiver(ScenePayload.TYPE, (payload, context) -> context.client().execute(() -> Scenes.play(payload)));
-        ClientPlayNetworking.registerGlobalReceiver(NoticePayload.TYPE, (payload, context) -> context.client().execute(() -> Notices.add(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(ScenePayload.TYPE, (payload, context) -> context.client().execute(() -> {
+                    Scenes.play(payload);
+                    BrollMarks.scene(payload);
+                }));
+        ClientPlayNetworking.registerGlobalReceiver(NoticePayload.TYPE, (payload, context) -> context.client().execute(() -> {
+                    Notices.add(payload);
+                    BrollMarks.notice(payload);
+                }));
         KeyBindingHelper.registerKeyBinding(KEY);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (KEY.consumeClick()) {
