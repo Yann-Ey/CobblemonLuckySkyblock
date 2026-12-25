@@ -52,6 +52,7 @@ public final class CobblemonLuckySkyblock implements ModInitializer {
         LeaguePortal.register();
         LeagueTower.register();
         LuckyCommand.register();
+        PlayerSaves.register();
         LOGGER.info("Cobblemon Lucky Skyblock chargé.");
     }
 }
