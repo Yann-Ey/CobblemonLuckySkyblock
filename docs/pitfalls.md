@@ -33,3 +33,10 @@ Cobblemon donne `RandomBattleAI` à tout Pokémon sauvage. Giratina perdait donc
 ## Le fichier de config garde les anciennes valeurs (2026-12-22)
 Les valeurs par défaut sont écrites dans le fichier au premier lancement : les changer dans le code ne fait rien chez quelqu'un qui a déjà joué. Augmenter `LuckyConfig.VERSION` à chaque changement d'équilibre.
 - **Complete Cobblemon Collection 1.8.4 peut fermer le jeu** : certains modèles citent des animations absentes (vu avec Arceus, à son premier clignement d'yeux ; Heatran et une quarantaine d'autres ont le même défaut dans leurs fichiers). `MissingAnimationMixin` (client, repris de CobblemonAlchemy) joue l'animation du même nom si elle existe ailleurs, sinon rien.
+
+## Enregistrement toutes les 30 s (2026-12-25)
+- Minecraft n'enregistre les joueurs que toutes les 5 min, mais les blocs et coffres en continu. `PlayerSaves` enregistre donc les joueurs et la progression toutes les 30 s, comme Cobblemon ses équipes.
+- Les fichiers sont écrits hors du fil du jeu : sur le PC de Yann, `PlayerList.saveAll()` y prenait 41 ms en général, une fois 1,1 s. Attendre la fin de l'écriture (`writing.join()`) avant que Minecraft n'écrive les mêmes.
+- Ne pas appeler `saveEverything` à la place : il réécrit aussi les entités et les chunks.
+- En solo, l'inventaire de l'hôte est relu dans `level.dat`, pas dans `playerdata`.
+- Restent à 5 min : succès, statistiques, objets posés au sol et autres entités. Mettre le jeu en pause en solo enregistre tout.
