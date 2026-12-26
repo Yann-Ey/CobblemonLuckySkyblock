@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" width="256" alt="Logo de Cobblemon Lucky Skyblock">
+</p>
+
 # Cobblemon Lucky Skyblock
 
 Mod Fabric 1.21.1 pour Cobblemon 1.8.4, pensé pour une aventure solo filmée : une Poké Ball vivante au-dessus du vide donne à chaque casse un bloc, un objet ou un Pokémon. Ensuite viennent l'End et Giratina, puis le Conseil des 4 et le Rival.
